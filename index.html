@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Progress</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 22px;
+  background: #f3f5f8;
+  color: #202b38;
+  font-family: Arial, sans-serif;
+}
+.app {
+  max-width: 550px;
+  margin: auto;
+}
+header {
+  background: #ffffff;
+  padding: 24px;
+  border-radius: 18px;
+  margin-bottom: 18px;
+}
+h1 { margin: 0 0 8px; color: #237b60; }
+.subtitle { color: #75818d; font-size: 14px; }
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.stat {
+  background: white;
+  padding: 18px;
+  border-radius: 15px;
+}
+.stat strong {
+  display: block;
+  font-size: 25px;
+  margin-bottom: 6px;
+  color: #237b60;
+}
+.stat span { color: #75818d; font-size: 13px; }
+.panel {
+  background: white;
+  border-radius: 18px;
+  padding: 20px;
+}
+h2 { font-size: 19px; margin-top: 0; }
+.tabs {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 20px;
+}
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 13px;
+  background: #edf2ef;
+  color: #237b60;
+  font-weight: bold;
+  cursor: pointer;
+}
+button.active {
+  background: #237b60;
+  color: white;
+}
+.person {
+  padding: 14px 0;
+  border-bottom: 1px solid #edf0f2;
+}
+.person-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.hours { font-weight: bold; }
+.bar {
+  height: 7px;
+  background: #edf0f2;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.fill {
+  height: 100%;
+  background: #43a77e;
+  border-radius: 10px;
+}
+.note {
+  color: #85909a;
+  font-size: 12px;
+  margin-top: 18px;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1>📚 Study Progress</h1>
+  <div class="subtitle">Наш общий учебный прогресс</div>
+</header>
+
+<div class="stats">
+  <div class="stat">
+    <strong id="total">0 ч</strong>
+    <span>Всего часов</span>
+  </div>
+  <div class="stat">
+    <strong id="count">0</strong>
+    <span>Участников</span>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>🏆 Рейтинг участников</h2>
+  <div class="tabs">
+    <button class="active" onclick="show('week',this)">Неделя</button>
+    <button onclick="show('month',this)">Месяц</button>
+  </div>
+  <div id="ranking"></div>
+  <div class="note">
+    Демонстрационные данные. Рейтинг обновляется после подключения базы данных.
+  </div>
+</div>
+</div>
+
+<script>
+const people = [
+  {name:"Анна",week:12.5,month:48},
+  {name:"Максим",week:10.2,month:42},
+  {name:"Полина",week:9.5,month:38},
+  {name:"Мария",week:7.8,month:31},
+  {name:"Алексей",week:6.4,month:25}
+];
+
+function show(period,button) {
+  document.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+
+  const sorted = [...people].sort((a,b)=>b[period]-a[period]);
+  const total = sorted.reduce((sum,p)=>sum+p[period],0);
+
+  document.getElementById("total").textContent =
+    total.toFixed(1)+" ч";
+  document.getElementById("count").textContent = sorted.length;
+
+  const max = Math.max(...sorted.map(p=>p[period]),1);
+
+  document.getElementById("ranking").innerHTML =
+    sorted.map((p,i)=>`
+      <div class="person">
+        <div class="person-top">
+          <span>${["🥇","🥈","🥉"][i] || (i+1+".")} ${p.name}</span>
+          <span class="hours">${p[period]} ч</span>
+        </div>
+        <div class="bar">
+          <div class="fill" style="width:${p[period]/max*100}%"></div>
+        </div>
+      </div>
+    `).join("");
+}
+
+show("week",document.querySelector("button"));
+</script>
+</body>
+</html>
